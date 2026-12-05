@@ -86,12 +86,20 @@ export async function abrirRedator(arquivo, host) {
     if (c.w > 5 && c.h > 5) caixas.push(c);
     desenhar();
   };
-  const desfazer = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Desfazer última tarja', onclick: () => { caixas.pop(); desenhar(); } });
+  const botao = (textContent, onclick) => Object.assign(document.createElement('button'), { type: 'button', className: 'botao mini fantasma', textContent, onclick });
+  const acoes = Object.assign(document.createElement('div'), { className: 'acoes tarjas' });
+  acoes.append(
+    botao('Desfazer última tarja', () => { caixas.pop(); desenhar(); }),
+    botao('Remover todas as tarjas', () => {
+      if (!confirm('Remover todas as tarjas? O comprovante fica público: tarje de novo os dados sensíveis antes de enviar.')) return;
+      caixas.length = 0; desenhar();
+    }),
+  );
   const dica = Object.assign(document.createElement('p'), {
     className: 'dica',
     textContent: `${caixas.length} dado(s) sensível(is) tarjado(s) automaticamente. Confira: se sobrou algo (CPF, agência, conta, chave), arraste o mouse por cima para tarjar.`,
   });
-  host.replaceChildren(dica, cv, desfazer);
+  host.replaceChildren(dica, cv, acoes);
   desenhar();
   return { blob: () => new Promise(ok => { desenhar(); cv.toBlob(ok, 'image/jpeg', 0.85); }) };
 }

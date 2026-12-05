@@ -162,3 +162,4 @@ button.secundario { background: transparent; color: var(--muted); border-color: 
 main.admin { max-width: 980px; margin: 0 auto; padding: 0 28px 56px; display: grid; gap: 24px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+.acoes.tarjas { margin-top: .7rem; }
