@@ -43,9 +43,9 @@ create policy "todos veem" on pagamentos for select to anon, authenticated using
 create policy "admin registra" on pagamentos for insert to authenticated with check (is_admin());
 create policy "admin apaga" on pagamentos for delete to authenticated using (is_admin());
 
--- Visões públicas: sem nome real nem comprovante dos doadores.
+-- Visões públicas: sem o nome real. O comprovante é público porque chega já tarjado (nomes inclusive).
 create view doacoes_publicas as
-  select id, criado_em, valor, coalesce(apelido, 'Anônimo') as exibir
+  select id, criado_em, valor, coalesce(apelido, 'Anônimo') as exibir, comprovante
   from doacoes where status = 'declarada';
 
 create view ranking as
@@ -58,9 +58,9 @@ revoke all on doacoes_publicas, ranking from anon, authenticated;
 grant select on doacoes_publicas, ranking to anon, authenticated;
 grant execute on function is_admin() to authenticated;
 
--- Comprovantes: doações (privado, só admin vê) e servidor (público).
+-- Comprovantes públicos por link (já tarjados); listar a pasta continua só para admin.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
-  ('comprovantes-doacoes', 'comprovantes-doacoes', false, 3145728, array['image/jpeg']),
+  ('comprovantes-doacoes', 'comprovantes-doacoes', true, 3145728, array['image/jpeg']),
   ('comprovantes-servidor', 'comprovantes-servidor', true, 3145728, array['image/jpeg']);
 
 create policy "doador envia comprovante" on storage.objects for insert to anon, authenticated

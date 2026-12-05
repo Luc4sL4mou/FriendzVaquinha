@@ -4,7 +4,8 @@ const TESSERACT = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.mi
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
 const LARGURA_MAX = 1200;
 
-const ROTULO = /^(cpf|cnpj|ag[eê]ncia|conta|chave|telefone|celular|e-?mail)\b/i;
+// Comprovantes ficam públicos: nomes também são tarjados (o nome real só os admins veem, pelo painel).
+const ROTULO = /^(nome|pagador|recebedor|favorecido|destinat[aá]rio|titular|cpf|cnpj|ag[eê]ncia|conta|chave|telefone|celular|e-?mail)\b/i;
 const VALOR = [
   /^\S{3}\.\S{3}\.\S{3}-\S{2}$/,      // CPF inteiro ou mascarado (***.123.456-**)
   /^\d{11}$/,                          // CPF ou celular sem pontuação
