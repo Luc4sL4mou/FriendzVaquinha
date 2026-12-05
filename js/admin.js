@@ -77,11 +77,10 @@ const preencherPadrao = () => { $('#form-pagamento').mes.value = mesDe(Date.now(
 
 $('#form-login').onsubmit = async e => {
   e.preventDefault();
-  const { error } = await sb.auth.signInWithOtp({
-    email: new FormData(e.target).get('email'),
-    options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname },
-  });
-  $('#login-msg').textContent = error ? 'Não foi possível enviar: ' + error.message : 'Pronto! Abra o link que chegou no seu e-mail.';
+  const f = new FormData(e.target);
+  $('#login-msg').textContent = 'Entrando…';
+  const { error } = await sb.auth.signInWithPassword({ email: f.get('email'), password: f.get('senha') });
+  $('#login-msg').textContent = error ? 'Não foi possível entrar: confira o e-mail e a senha.' : '';
 };
 $('#sair').onclick = () => sb.auth.signOut().then(() => location.reload());
 

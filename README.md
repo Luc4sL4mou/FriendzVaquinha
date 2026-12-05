@@ -15,8 +15,8 @@ Stack: HTML + JS puro, [Supabase](https://supabase.com) (banco, login e arquivos
 1. Crie um projeto grátis no Supabase.
 2. **SQL Editor**: rode `supabase/schema.sql`. Depois cadastre os admins:
    `insert into admins (email) values ('admin@exemplo.com');`
-3. **Authentication > Users > Add user**: crie um usuário para cada e-mail de admin. O login é por link no e-mail, então não precisa de senha.
-4. **Authentication > URL Configuration**: em *Site URL* e *Redirect URLs*, coloque o endereço do site (ex.: `https://usuario.github.io/FriendzVaquinha/admin.html`).
+3. **Authentication > Users > Add user**: crie um usuário para cada e-mail de admin, com uma senha forte e **Auto Confirm User** marcado. É com essa senha que se entra na área dos admins.
+4. Em **Authentication > Sign In / Providers**, desligue *Allow new users to sign up*.
 5. Preencha `SUPABASE_URL` e `SUPABASE_ANON_KEY` em `js/config.js` (Project Settings > API). A chave anon é pública por design; a proteção vem das regras do banco.
 6. No GitHub: Settings > Pages > Deploy from branch `main`, pasta `/`.
 
