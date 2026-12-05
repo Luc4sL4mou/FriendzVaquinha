@@ -1,7 +1,7 @@
 import { sb, $, brl, dataHora, nomeMes, el } from './comum.js';
 import { PIX, FATURA } from './config.js';
 import { pixPayload } from './pix.js';
-import { statusFatura, mesesEmAberto, fmtDuracao, mesDe } from './status.js';
+import { statusFatura, mesesEmAberto, fmtDuracao, mesDe, unificarRanking } from './status.js';
 import { abrirRedator } from './redact.js';
 
 let pagos = new Set();
@@ -94,8 +94,9 @@ async function carregar() {
   $('#meta-sub').textContent = devido ? `${pct}% de ${brl(devido)} em aberto` : 'Tudo pago! O que entrar agora já adianta a próxima fatura.';
   mostrarStatus();
 
-  mostrarPodio(r.data);
-  mostrarRanking(r.data);
+  const ranking = unificarRanking(r.data);
+  mostrarPodio(ranking);
+  mostrarRanking(ranking);
   $('#abertas').replaceChildren(...(abertas.length
     ? abertas.map(m => el('li', { className: 'aberta' }, el('span', { textContent: `Em aberto · ${nomeMes(m)}` }), el('b', { textContent: brl(FATURA.valor) })))
     : [el('li', { className: 'em-dia', textContent: 'Nenhuma fatura em aberto. Tudo em dia!' })]));

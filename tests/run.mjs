@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { crc16, pixPayload } from '../js/pix.js';
-import { statusFatura, mesesEmAberto, mesDe } from '../js/status.js';
+import { statusFatura, mesesEmAberto, mesDe, unificarRanking } from '../js/status.js';
 import { caixasSensiveis } from '../js/redact.js';
 
 // CRC: valor de referência do padrão e exemplo do manual do BR Code (Banco Central)
@@ -36,4 +36,7 @@ assert.equal(tarjados(['Nome: Fulano Teste']), 2);           // nome na mesma li
 assert.equal(tarjados(['Nome', 'Fulano Teste']), 2);         // nome na linha de baixo
 assert.equal(tarjados(['Pagador Fulano Teste']), 2);
 assert.equal(tarjados(['Para (11) 91234-5678']), 1);       // número fictício; o DDD sozinho não identifica
+const d = (exibir, total, ultima) => ({ exibir, total, qtd: 1, ultima });
+assert.deepEqual(unificarRanking([d('Augusto', 30, '2026-12-05T12:00:00Z'), d('Kova', 20, '2026-12-05T12:46:00Z'), d('kova ', 20, '2026-12-05T12:48:00Z'), d('Anônimo', 5, '2026-12-05T10:00:00Z'), d('Anônimo', 4, '2026-12-05T11:00:00Z')])
+  .map(x => [x.exibir.trim(), x.total, x.qtd]), [['kova', 40, 2], ['Augusto', 30, 1], ['Anônimo', 5, 1], ['Anônimo', 4, 1]]);
 console.log('ok: todos os testes passaram');
