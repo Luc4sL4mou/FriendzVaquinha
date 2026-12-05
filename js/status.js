@@ -36,3 +36,16 @@ export function fmtDuracao(ms) {
   const d = Math.floor(ms / DIA), h = Math.floor((ms % DIA) / 36e5), min = Math.floor((ms % 36e5) / 6e4);
   return d ? `${d} dia${d > 1 ? 's' : ''} e ${h}h` : `${h}h${String(min).padStart(2, '0')}min`;
 }
+
+// Soma no ranking as linhas com o mesmo apelido; "Anônimo" fica separado (são pessoas diferentes).
+export function unificarRanking(linhas) {
+  const grupos = new Map();
+  for (const x of linhas) {
+    const chave = x.exibir === 'Anônimo' ? Symbol() : x.exibir.trim().replace(/\s+/g, ' ').toLowerCase();
+    const g = grupos.get(chave);
+    if (!g) { grupos.set(chave, { ...x }); continue; }
+    if (Date.parse(x.ultima) > Date.parse(g.ultima)) { g.ultima = x.ultima; g.exibir = x.exibir; }
+    g.total += x.total; g.qtd += x.qtd;
+  }
+  return [...grupos.values()].sort((a, b) => b.total - a.total);
+}
