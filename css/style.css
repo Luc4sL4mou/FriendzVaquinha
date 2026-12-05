@@ -1,0 +1,35 @@
+:root { --fundo: #111614; --card: #1b2220; --texto: #e6ece9; --suave: #9aa8a2; --verde: #6fbf73; --borda: #2c3632; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--fundo); color: var(--texto); }
+header, main, footer { max-width: 760px; margin: 0 auto; padding: 1rem; }
+header h1 { margin: .5rem 0 0; color: var(--verde); font-size: 2.2rem; }
+header p { margin: 0; color: var(--suave); }
+a { color: var(--verde); }
+.card { background: var(--card); border: 1px solid var(--borda); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1rem; }
+.destaque { font-size: 1.1rem; font-weight: 600; }
+.destaque.aberta { border-color: #d6b53a; }
+.destaque.bloqueado, .destaque.expirada { border-color: #d9534f; background: #2a1918; }
+.destaque.paga { border-color: var(--verde); }
+.numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.numeros small { display: block; color: var(--suave); }
+.numeros strong { font-size: 1.8rem; }
+h2 { margin-top: 0; font-size: 1.2rem; }
+label { display: block; margin: .8rem 0 .2rem; }
+input { display: block; width: 100%; margin-top: .3rem; padding: .55rem; border-radius: 6px; border: 1px solid var(--borda); background: #0d1110; color: inherit; font: inherit; }
+button { margin-top: .8rem; padding: .6rem 1rem; border: 0; border-radius: 6px; background: var(--verde); color: #0d1110; font: inherit; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.secundario { background: transparent; color: var(--suave); border: 1px solid var(--borda); }
+button.mini { margin: 0; padding: .2rem .5rem; font-size: .85rem; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.dica { color: var(--suave); font-size: .9rem; margin: .2rem 0; }
+#qr svg { background: #fff; border-radius: 8px; max-width: 260px; height: auto; }
+canvas.redator { display: block; width: 100%; margin-top: .5rem; border: 1px solid var(--borda); cursor: crosshair; touch-action: none; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .4rem; border-bottom: 1px solid var(--borda); }
+th { color: var(--suave); font-weight: 500; }
+tr.recusada { opacity: .45; text-decoration: line-through; }
+ol, ul { padding-left: 1.4rem; }
+details { margin-bottom: .8rem; }
+summary { cursor: pointer; font-weight: 600; }
+footer { color: var(--suave); text-align: center; }
+@media (max-width: 520px) { .numeros { grid-template-columns: 1fr; } }
