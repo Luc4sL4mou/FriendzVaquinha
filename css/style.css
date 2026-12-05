@@ -163,3 +163,13 @@ main.admin { max-width: 980px; margin: 0 auto; padding: 0 28px 56px; display: gr
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 .acoes.tarjas { margin-top: .7rem; }
+
+/* Listas longas rolam dentro do próprio cartão */
+#ranking, #doacoes, #pagamentos { align-content: start; overflow-y: auto; overscroll-behavior: auto; padding: 3px 6px 3px 0; }
+#ranking { max-height: 340px; }
+#doacoes { max-height: 420px; }
+#pagamentos { max-height: 245px; }
+:is(#ranking, #doacoes, #pagamentos)::-webkit-scrollbar { width: 8px; }
+:is(#ranking, #doacoes, #pagamentos)::-webkit-scrollbar-track { background: var(--surface-2); border-radius: 99px; }
+:is(#ranking, #doacoes, #pagamentos)::-webkit-scrollbar-thumb { background: #65a30d; border-radius: 99px; }
+@supports not selector(::-webkit-scrollbar) { #ranking, #doacoes, #pagamentos { scrollbar-width: thin; scrollbar-color: #65a30d var(--surface-2); } }
