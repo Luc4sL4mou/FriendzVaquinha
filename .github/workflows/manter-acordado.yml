@@ -14,7 +14,8 @@ jobs:
         env:
           CHAVE: sb_publishable_duC8ZIMCcVrh1RmT-orhyA_kntIUJyE # pública por design, a mesma do site
         # se falhar (ex.: projeto pausado), o GitHub avisa o dono por e-mail
-        run: curl -fsS --retry 3 --retry-delay 30 -H "apikey: $CHAVE" "https://poaxnyrwzcfzboifqivu.supabase.co/rest/v1/pagamentos?select=id&limit=1"
+        run: |
+          curl -fsS --retry 3 --retry-delay 30 -H "apikey: $CHAVE" "https://poaxnyrwzcfzboifqivu.supabase.co/rest/v1/pagamentos?select=id&limit=1"
       - name: Manter o agendamento ativo
         # o GitHub desliga agendamentos após 60 dias sem atividade no repositório; reativar renova o prazo
         env:
