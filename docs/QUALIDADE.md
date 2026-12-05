@@ -28,6 +28,7 @@ Funcionalidade: Fatura
     Dado que um admin anexou o comprovante da fatura de dezembro
     Então o saldo é descontado do valor pago
     E o comprovante tarjado fica visível em "Pagamentos do servidor"
+    E os comprovantes de doação só abrem na área dos admins
 ```
 
 ## Definição de pronto
@@ -36,5 +37,6 @@ Funcionalidade: Fatura
 - Nenhum dado de doador (nome, comprovante) acessível sem login de admin; conferido pelas regras do `schema.sql`.
 
 ## Pendências
-- E2E (Cypress + Cucumber) dos fluxos acima, quando o Supabase estiver criado.
-- Pentest antes de divulgar o link (escopo: o próprio Supabase e o site).
+- E2E (Cypress + Cucumber) dos fluxos acima.
+- Censura automática: ainda deixa nomes em alguns layouts de banco (conferir a prévia).
+- Pentest feito em 2026-12-05 (relatório local, fora do git).
