@@ -43,9 +43,9 @@ create policy "todos veem" on pagamentos for select to anon, authenticated using
 create policy "admin registra" on pagamentos for insert to authenticated with check (is_admin());
 create policy "admin apaga" on pagamentos for delete to authenticated using (is_admin());
 
--- Visões públicas: sem o nome real. O comprovante é público porque chega já tarjado (nomes inclusive).
+-- Visões públicas: sem nome real nem comprovante dos doadores.
 create view doacoes_publicas as
-  select id, criado_em, valor, coalesce(apelido, 'Anônimo') as exibir, comprovante
+  select id, criado_em, valor, coalesce(apelido, 'Anônimo') as exibir
   from doacoes where status = 'declarada';
 
 create view ranking as
@@ -58,16 +58,31 @@ revoke all on doacoes_publicas, ranking from anon, authenticated;
 grant select on doacoes_publicas, ranking to anon, authenticated;
 grant execute on function is_admin() to authenticated;
 
--- Comprovantes públicos por link (já tarjados); listar a pasta continua só para admin.
+-- Comprovantes: doações (privado, só admin vê) e servidor (público).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
-  ('comprovantes-doacoes', 'comprovantes-doacoes', true, 3145728, array['image/jpeg']),
+  ('comprovantes-doacoes', 'comprovantes-doacoes', false, 3145728, array['image/jpeg']),
   ('comprovantes-servidor', 'comprovantes-servidor', true, 3145728, array['image/jpeg']);
 
 create policy "doador envia comprovante" on storage.objects for insert to anon, authenticated
-  with check (bucket_id = 'comprovantes-doacoes');
+  with check (bucket_id = 'comprovantes-doacoes' and name ~ '^\d{4}-\d{2}/[0-9a-f-]{36}\.jpg$');
 create policy "admin vê comprovante de doação" on storage.objects for select to authenticated
   using (bucket_id = 'comprovantes-doacoes' and is_admin());
 create policy "admin envia comprovante do servidor" on storage.objects for insert to authenticated
   with check (bucket_id = 'comprovantes-servidor' and is_admin());
 create policy "admin apaga comprovante do servidor" on storage.objects for delete to authenticated
   using (bucket_id = 'comprovantes-servidor' and is_admin());
+
+-- Freio contra abuso, sem aprovação manual: comprovante tem de existir, não se repete, e há limite de envios.
+alter table doacoes add constraint comprovante_unico unique (comprovante);
+create function freio_doacoes() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  -- shortcut: limite global; um abusador pode travar doações legítimas por 10 min. Limitar por IP exige função própria.
+  if (select count(*) from doacoes where criado_em > now() - interval '10 minutes') >= 15 then
+    raise exception 'Muitas doações em pouco tempo. Tente de novo em alguns minutos.';
+  end if;
+  if not exists (select 1 from storage.objects where bucket_id = 'comprovantes-doacoes' and name = new.comprovante) then
+    raise exception 'Comprovante não encontrado.';
+  end if;
+  return new;
+end $$;
+create trigger freio before insert on doacoes for each row execute function freio_doacoes();

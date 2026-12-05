@@ -14,7 +14,6 @@ const cor = n => CORES[[...n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0,
 const avatar = n => el('span', { className: 'avatar', textContent: iniciais(n), style: `--c:${cor(n)}`, ariaHidden: 'true' });
 const vazio = texto => el('li', { className: 'vazio', textContent: texto });
 
-const urlDoacao = p => sb.storage.from('comprovantes-doacoes').getPublicUrl(p).data.publicUrl;
 const urlServidor = p => sb.storage.from('comprovantes-servidor').getPublicUrl(p).data.publicUrl;
 function verComprovante(url, titulo) {
   $('#visor-titulo').textContent = titulo;
@@ -64,10 +63,7 @@ function mostrarDoacoes() {
   $('#doacoes').replaceChildren(...(lista.length ? lista.map(x => el('li', { className: 'item' },
     avatar(x.exibir),
     el('div', { className: 'meio' }, el('b', { textContent: x.exibir }), el('small', { textContent: dataHora(x.criado_em) })),
-    el('b', { className: 'grana', textContent: brl(x.valor) }),
-    x.comprovante
-      ? el('button', { type: 'button', className: 'botao mini', textContent: 'Ver', ariaLabel: `Ver comprovante de ${x.exibir}`, onclick: () => verComprovante(urlDoacao(x.comprovante), `Doação de ${x.exibir} · ${brl(x.valor)}`) })
-      : el('span', { className: 'mini-nota', textContent: 'privado' }))) : [vazio(busca ? 'Nenhuma doação com esse apelido.' : 'Nenhuma doação ainda.')]));
+    el('b', { className: 'grana', textContent: brl(x.valor) }))) : [vazio(busca ? 'Nenhuma doação com esse apelido.' : 'Nenhuma doação ainda.')]));
 }
 $('#busca').oninput = mostrarDoacoes;
 

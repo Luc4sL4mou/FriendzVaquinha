@@ -1,10 +1,10 @@
 // Censura automática de comprovantes, feita no navegador antes do envio.
 // O arquivo original nunca sai do computador: só a imagem já tarjada é enviada.
-const TESSERACT = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+const TESSERACT = new URL('../vendor/tesseract.min.js', import.meta.url).href;
+const PDFJS = new URL('../vendor/pdf.min.mjs', import.meta.url).href;
 const LARGURA_MAX = 1200;
 
-// Comprovantes ficam públicos: nomes também são tarjados (o nome real só os admins veem, pelo painel).
+// O comprovante do servidor é público: nomes e documentos são tarjados antes do envio.
 const ROTULO = /^(nome|pagador|recebedor|favorecido|destinat[aá]rio|titular|cpf|cnpj|ag[eê]ncia|conta|chave|telefone|celular|e-?mail)\b/i;
 const VALOR = [
   /^\S{3}\.\S{3}\.\S{3}-\S{2}$/,      // CPF inteiro ou mascarado (***.123.456-**)
@@ -91,7 +91,7 @@ export async function abrirRedator(arquivo, host) {
   acoes.append(
     botao('Desfazer última tarja', () => { caixas.pop(); desenhar(); }),
     botao('Remover todas as tarjas', () => {
-      if (!confirm('Remover todas as tarjas? O comprovante fica público: tarje de novo os dados sensíveis antes de enviar.')) return;
+      if (!confirm('Remover todas as tarjas? Confira os dados sensíveis antes de enviar.')) return;
       caixas.length = 0; desenhar();
     }),
   );
