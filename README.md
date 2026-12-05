@@ -5,7 +5,7 @@ Site estático (GitHub Pages) para organizar a vaquinha de um servidor de Projec
 - Doação por **Pix direto** (QR Code gerado no navegador, sem intermediário)
 - Doação **auto-declarada** com comprovante; os admins podem recusar declarações falsas
 - **Ranking**, histórico de doações, saldo, faturas em aberto e contagem regressiva até o bloqueio (dia 5, 23h) e a exclusão do save (dia 11)
-- Admins registram o pagamento da fatura com comprovante, que fica **público**
+- Admins registram o pagamento da fatura com comprovante, que fica **público**; comprovantes de doação são **só dos admins**
 - **Censura automática** dos comprovantes (CPF, agência, conta, chave, telefone, e-mail) feita no navegador com OCR, antes do envio: o arquivo original nunca sai do computador
 
 Stack: HTML + JS puro, [Supabase](https://supabase.com) (banco, login e arquivos, plano gratuito), Tesseract.js (OCR), pdf.js, qrcode-generator. Plano de qualidade em [docs/QUALIDADE.md](docs/QUALIDADE.md).

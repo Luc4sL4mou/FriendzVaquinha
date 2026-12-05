@@ -3,6 +3,8 @@ import { FATURA } from './config.js';
 import { mesDe } from './status.js';
 import { abrirRedator } from './redact.js';
 
+if (window.top !== window) { document.body.replaceChildren(); throw new Error('A área dos admins não abre dentro de outro site.'); }
+
 const aviso = t => { $('#aviso').hidden = !t; $('#aviso').textContent = t || ''; };
 const botao = (textContent, onclick) => el('button', { type: 'button', className: 'mini', textContent, onclick });
 

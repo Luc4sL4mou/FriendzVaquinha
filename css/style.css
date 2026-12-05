@@ -122,7 +122,6 @@ canvas.redator { display: block; width: 100%; margin-top: .6rem; border: 1px sol
 .avatar { --c: var(--accent); flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 800 .9rem var(--display); color: #0b0f0d; background: var(--c); }
 .item { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; transition: background .2s; }
 #ranking .item { grid-template-columns: 2.2rem auto 1fr auto; }
-#doacoes .item { grid-template-columns: auto 1fr auto auto; }
 .item:hover { background: var(--surface-2); }
 .meio { display: grid; min-width: 0; }
 .meio b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

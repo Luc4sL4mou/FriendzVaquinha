@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' https://poaxnyrwzcfzboifqivu.supabase.co https://cdn.jsdelivr.net data: blob:; img-src 'self' data: blob: https://poaxnyrwzcfzboifqivu.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Friendz · Vaquinha do servidor</title>
   <meta name="description" content="Vaquinha do servidor Friendz de Project Zomboid: doe por Pix sem taxa, veja o ranking, as faturas pagas e os comprovantes.">
@@ -53,7 +54,7 @@
           <input id="valor" name="valor" type="number" min="1" max="10000" step="1" required inputmode="numeric" placeholder="Outro valor">
           <label for="nome">Primeiro e último nome</label>
           <input id="nome" name="nome" required maxlength="60" pattern="\S+(\s+\S+)+" title="Primeiro e último nome" autocomplete="name">
-          <p class="dica">Não precisa do nome completo, só o primeiro e o último. Ele <b>não aparece no site</b> e também é tarjado no comprovante: serve para os admins conferirem o Pix e para os registros.</p>
+          <p class="dica">Não precisa do nome completo, só o primeiro e o último. Ele <b>não aparece no site</b>: serve para os admins conferirem o Pix e para os registros.</p>
           <label for="apelido">Apelido (opcional)</label>
           <input id="apelido" name="apelido" maxlength="30">
           <p class="dica">É o que aparece no ranking. Em branco, você aparece como "Anônimo".</p>
@@ -66,7 +67,7 @@
           <button type="button" class="botao fantasma" id="copiar">Copiar Pix copia e cola</button>
           <label for="arquivo-doacao">Depois de pagar, anexe o comprovante (imagem ou PDF)</label>
           <input type="file" id="arquivo-doacao" accept="image/*,application/pdf">
-          <p class="dica">Ele fica público depois de tarjado: nomes, CPF, conta e chave são cobertos antes do envio.</p>
+          <p class="dica">Só os admins veem o comprovante. Nomes, CPF, conta e chave ainda são tarjados antes do envio.</p>
           <div id="redator-doacao"></div>
           <div class="acoes">
             <button type="button" class="botao" id="enviar-doacao" disabled>Enviar declaração de doação</button>
@@ -100,7 +101,8 @@
       </section>
       <section class="card" aria-labelledby="doacoes-titulo">
         <p class="eyebrow">Transparência</p>
-        <h2 id="doacoes-titulo">Comprovantes das doações</h2>
+        <h2 id="doacoes-titulo">Histórico de doações</h2>
+        <p class="sub">Os comprovantes ficam guardados com os admins.</p>
         <label for="busca" class="visivel-leitor">Buscar doação por apelido</label>
         <input id="busca" type="search" placeholder="Buscar por apelido…">
         <ul class="lista" id="doacoes" tabindex="0" aria-labelledby="doacoes-titulo"></ul>
@@ -113,7 +115,8 @@
     <img alt="Comprovante tarjado" id="visor-img">
   </dialog>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="vendor/qrcode.min.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

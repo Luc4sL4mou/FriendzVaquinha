@@ -1,7 +1,8 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, NOME_SITE } from './config.js';
 
-export const sb = SUPABASE_URL ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+// Sessão só na aba: outros sites do mesmo github.io não herdam o login depois que ela fecha.
+Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k)); // logins antigos
+export const sb = SUPABASE_URL ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { storage: sessionStorage } }) : null;
 export const $ = s => document.querySelector(s);
 export const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 export const dataHora = s => new Date(s).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
