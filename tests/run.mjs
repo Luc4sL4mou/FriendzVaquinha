@@ -32,5 +32,8 @@ assert.equal(tarjados(['CPF', '•••.123.456-••']), 1);        // valor 
 assert.equal(tarjados(['Agência', '0001']), 1);
 assert.equal(tarjados(['Agência: 1234 Conta: 56789-0']), 3); // tudo depois do 1º rótulo
 assert.equal(tarjados(['Valor R$ 50,00', 'Data 05/12/2026 14:32']), 0);
+assert.equal(tarjados(['Nome: Fulano Teste']), 2);           // nome na mesma linha
+assert.equal(tarjados(['Nome', 'Fulano Teste']), 2);         // nome na linha de baixo
+assert.equal(tarjados(['Pagador Fulano Teste']), 2);
 assert.equal(tarjados(['Para (11) 91234-5678']), 1);       // número fictício; o DDD sozinho não identifica
 console.log('ok: todos os testes passaram');
