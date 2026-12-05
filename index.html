@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaquinha do servidor</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header><h1 class="nome-site"></h1><p>Vaquinha do servidor de Project Zomboid</p></header>
+  <main>
+    <section id="status" class="card destaque" aria-live="polite">Carregando…</section>
+
+    <section class="numeros">
+      <div class="card"><small>Saldo da vaquinha</small><strong id="saldo">–</strong></div>
+      <div class="card"><small>Falta arrecadar</small><strong id="falta">–</strong></div>
+    </section>
+
+    <section class="card" id="doar">
+      <h2>Doar</h2>
+      <form id="form-doacao">
+        <label>Valor (R$, sem centavos)
+          <input name="valor" type="number" min="1" max="10000" step="1" required inputmode="numeric"></label>
+        <label>Primeiro e último nome
+          <input name="nome" required maxlength="60" pattern="\S+(\s+\S+)+" title="Primeiro e último nome" autocomplete="name"></label>
+        <p class="dica">Não precisa do nome completo, só o primeiro e o último. Ele <b>não aparece no site</b>: serve para os administradores conferirem o Pix e para os registros.</p>
+        <label>Apelido (opcional)
+          <input name="apelido" maxlength="30"></label>
+        <p class="dica">É o que aparece no ranking. Em branco, você aparece como "Anônimo".</p>
+        <button>Gerar QR Code do Pix</button>
+      </form>
+
+      <div id="pagar" hidden>
+        <p>Pague <b id="valor-pagar"></b> lendo o QR Code no app do seu banco:</p>
+        <div id="qr"></div>
+        <button type="button" id="copiar">Copiar Pix copia e cola</button>
+        <label>Depois de pagar, anexe o comprovante (imagem ou PDF)
+          <input type="file" id="arquivo-doacao" accept="image/*,application/pdf"></label>
+        <div id="redator-doacao"></div>
+        <button type="button" id="enviar-doacao" disabled>Enviar declaração de doação</button>
+        <button type="button" id="cancelar" class="secundario">Cancelar</button>
+      </div>
+    </section>
+
+    <section class="card"><h2>Ranking de doadores</h2><ol id="ranking"></ol></section>
+    <section class="card"><h2>Faturas em aberto</h2><ul id="abertas"></ul></section>
+    <section class="card"><h2>Pagamentos do servidor</h2>
+      <table><thead><tr><th>Mês</th><th>Pago em</th><th>Valor</th><th>Comprovante</th></tr></thead><tbody id="pagamentos"></tbody></table></section>
+    <section class="card"><h2>Histórico de doações</h2>
+      <table><thead><tr><th>Data</th><th>Quem</th><th>Valor</th></tr></thead><tbody id="doacoes"></tbody></table></section>
+  </main>
+  <footer><a href="admin.html">Área dos administradores</a></footer>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

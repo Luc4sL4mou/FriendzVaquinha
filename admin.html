@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Administração da vaquinha</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header><h1 class="nome-site"></h1><p>Área dos administradores · <a href="./">voltar ao site</a></p></header>
+  <main>
+    <section id="aviso" class="card" aria-live="polite">Carregando…</section>
+
+    <section id="login" class="card" hidden>
+      <h2>Entrar</h2>
+      <form id="form-login">
+        <label>Seu e-mail de administrador <input name="email" type="email" required autocomplete="email"></label>
+        <button>Receber link de acesso</button>
+      </form>
+      <p id="login-msg" class="dica"></p>
+    </section>
+
+    <div id="painel" hidden>
+      <section class="card">
+        <h2>Registrar pagamento da fatura</h2>
+        <form id="form-pagamento">
+          <label>Mês da fatura <input name="mes" type="month" required></label>
+          <label>Valor pago (R$) <input name="valor" type="number" min="1" step="1" required></label>
+          <label>Comprovante do pagamento ao servidor (imagem ou PDF)
+            <input type="file" id="arquivo-pagamento" accept="image/*,application/pdf" required></label>
+          <div id="redator-pagamento"></div>
+          <button id="salvar-pagamento" disabled>Registrar pagamento (desconta do saldo)</button>
+        </form>
+      </section>
+
+      <section class="card"><h2>Pagamentos do servidor</h2>
+        <table><thead><tr><th>Mês</th><th>Pago em</th><th>Valor</th><th></th></tr></thead><tbody id="pagamentos"></tbody></table></section>
+
+      <section class="card"><h2>Doações por mês</h2><div id="doacoes"></div></section>
+      <p><button id="sair" class="secundario">Sair</button></p>
+    </div>
+  </main>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
