@@ -56,3 +56,7 @@ HTML, CSS e JavaScript puros · [Supabase](https://supabase.com) (Postgres, Auth
 npm test
 ```
 Cobre o código Pix (CRC conferido com o exemplo do manual do Banco Central), os prazos da fatura, a soma do ranking e as regras de censura. Plano em [docs/QUALIDADE.md](docs/QUALIDADE.md).
+
+## Banco sempre ativo
+
+`.github/workflows/manter-acordado.yml` consulta o Supabase uma vez por dia, para o plano gratuito não pausar o projeto. Se a consulta falhar, o GitHub avisa por e-mail.
