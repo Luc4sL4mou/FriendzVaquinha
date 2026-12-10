@@ -44,7 +44,7 @@ HTML, CSS e JavaScript puros · [Supabase](https://supabase.com) (Postgres, Auth
 ## Como montar o seu
 
 1. Crie um projeto grátis no Supabase.
-2. **SQL Editor**: rode `supabase/schema.sql` e cadastre os admins: `insert into admins (email) values ('admin@exemplo.com');`
+2. **SQL Editor**: rode `supabase/schema.sql` (os arquivos `migracao-*.sql` são só para bancos antigos) e cadastre os admins: `insert into admins (email) values ('admin@exemplo.com');`
 3. **Authentication > Users > Add user**: um usuário por admin, com senha forte e **Auto Confirm User**.
 4. Em **Authentication > Sign In / Providers**, desligue *Allow new users to sign up*.
 5. Em `js/config.js`, preencha URL e chave publicável do Supabase, os dados do Pix e a fatura. Troque também o endereço do Supabase na Content-Security-Policy de `index.html` e `admin.html`.

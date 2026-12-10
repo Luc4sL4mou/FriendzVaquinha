@@ -2,6 +2,7 @@
 // O arquivo original nunca sai do computador: só a imagem já tarjada é enviada.
 const TESSERACT = new URL('../vendor/tesseract.min.js', import.meta.url).href;
 const PDFJS = new URL('../vendor/pdf.min.mjs', import.meta.url).href;
+const OCR = new URL('../vendor/ocr/', import.meta.url).href; // nada do OCR vem de fora
 const LARGURA_MAX = 1200;
 
 // O comprovante do servidor é público: nomes e documentos são tarjados antes do envio.
@@ -22,7 +23,8 @@ export function caixasSensiveis(lines) {
   let tarjarLinha = false;
   for (const { words } of lines) {
     if (tarjarLinha) { words.forEach(tarja); tarjarLinha = false; continue; }
-    const i = words.findIndex(w => ROTULO.test(w.text));
+    // "De"/"Para" só valem como rótulo no começo da linha e com maiúscula (no meio da frase são preposições)
+    const i = /^(De|DE|Para|PARA):?$/.test(words[0]?.text) ? 0 : words.findIndex(w => ROTULO.test(w.text));
     const antes = i < 0 ? words : words.slice(0, i);
     antes.filter(w => VALOR.some(r => r.test(w.text))).forEach(tarja);
     if (i >= 0) {
@@ -38,6 +40,14 @@ const carregarScript = src => new Promise((ok, erro) => {
   const s = Object.assign(document.createElement('script'), { src, onload: ok, onerror: () => erro(new Error('falha ao baixar ' + src)) });
   document.head.append(s);
 });
+
+let ocr;
+async function leitor() {
+  if (!window.Tesseract) await carregarScript(TESSERACT);
+  ocr ??= window.Tesseract.createWorker('por', 1, { workerPath: OCR + 'worker.min.js', corePath: OCR.slice(0, -1), langPath: OCR.slice(0, -1), workerBlobURL: false })
+    .catch(e => { ocr = undefined; throw e; });
+  return ocr;
+}
 
 async function paraCanvas(arquivo) {
   const cv = document.createElement('canvas');
@@ -64,8 +74,7 @@ async function paraCanvas(arquivo) {
 export async function abrirRedator(arquivo, host) {
   host.replaceChildren('Lendo o comprovante e escondendo dados sensíveis… (pode levar alguns segundos)');
   const base = await paraCanvas(arquivo);
-  if (!window.Tesseract) await carregarScript(TESSERACT);
-  const { data } = await window.Tesseract.recognize(base, 'por');
+  const { data } = await (await leitor()).recognize(base);
   const caixas = caixasSensiveis(data.lines);
 
   const cv = Object.assign(document.createElement('canvas'), { width: base.width, height: base.height, className: 'redator' });

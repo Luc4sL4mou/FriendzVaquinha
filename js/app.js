@@ -152,7 +152,7 @@ $('#enviar-doacao').onclick = async () => {
   const up = await sb.storage.from('comprovantes-doacoes').upload(caminho, await redator.blob(), { contentType: 'image/jpeg' });
   const res = up.error ? up : await sb.from('doacoes').insert({ ...doacao, comprovante: caminho });
   botao.textContent = 'Enviar declaração de doação';
-  if (res.error) { botao.disabled = false; return alert('Não deu certo: ' + res.error.message); }
+  if (res.error) { botao.disabled = false; return alert('Não deu certo: ' + (/row-level security/.test(res.error.message) ? 'muitos envios em pouco tempo. Tente de novo daqui a 1 hora.' : res.error.message)); }
   alert('Valeu! Sua doação foi registrada.');
   resetar(); carregar();
 };

@@ -17,7 +17,8 @@ create table doacoes (
   nome text not null check (char_length(nome) between 3 and 60 and nome ~ '\S+\s+\S+'),
   apelido text check (char_length(apelido) between 1 and 30),
   comprovante text not null check (comprovante ~ '^\d{4}-\d{2}/[0-9a-f-]{36}\.jpg$'),
-  status text not null default 'declarada' check (status in ('declarada', 'recusada'))
+  status text not null default 'declarada' check (status in ('declarada', 'recusada')),
+  origem text -- hash do IP, preenchido pelo gatilho
 );
 alter table doacoes enable row level security;
 revoke all on doacoes from anon, authenticated;
@@ -63,8 +64,15 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
   ('comprovantes-doacoes', 'comprovantes-doacoes', false, 3145728, array['image/jpeg']),
   ('comprovantes-servidor', 'comprovantes-servidor', true, 3145728, array['image/jpeg']);
 
+-- Limite de arquivos enviados sem doação registrada, para não encherem o espaço.
+-- shortcut: limite geral (o storage não informa o IP ao banco); um abusador pode travar envios por até 1 h.
+create function cabe_comprovante() returns boolean language sql volatile security definer set search_path = public as $$
+  select count(*) < 20 from storage.objects o
+  where o.bucket_id = 'comprovantes-doacoes' and o.created_at > now() - interval '1 hour'
+    and not exists (select 1 from doacoes d where d.comprovante = o.name)
+$$;
 create policy "doador envia comprovante" on storage.objects for insert to anon, authenticated
-  with check (bucket_id = 'comprovantes-doacoes' and name ~ '^\d{4}-\d{2}/[0-9a-f-]{36}\.jpg$');
+  with check (bucket_id = 'comprovantes-doacoes' and name ~ '^\d{4}-\d{2}/[0-9a-f-]{36}\.jpg$' and public.cabe_comprovante());
 create policy "admin vê comprovante de doação" on storage.objects for select to authenticated
   using (bucket_id = 'comprovantes-doacoes' and is_admin());
 create policy "admin envia comprovante do servidor" on storage.objects for insert to authenticated
@@ -72,12 +80,17 @@ create policy "admin envia comprovante do servidor" on storage.objects for inser
 create policy "admin apaga comprovante do servidor" on storage.objects for delete to authenticated
   using (bucket_id = 'comprovantes-servidor' and is_admin());
 
--- Freio contra abuso, sem aprovação manual: comprovante tem de existir, não se repete, e há limite de envios.
+-- Freio contra abuso, sem aprovação manual: comprovante tem de existir, não se repete, e há limite de envios por IP.
 alter table doacoes add constraint comprovante_unico unique (comprovante);
 create function freio_doacoes() returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  cab json := nullif(current_setting('request.headers', true), '')::json;
 begin
-  -- shortcut: limite global; um abusador pode travar doações legítimas por 10 min. Limitar por IP exige função própria.
-  if (select count(*) from doacoes where criado_em > now() - interval '10 minutes') >= 15 then
+  perform pg_advisory_xact_lock(hashtext('freio_doacoes')); -- envios simultâneos não furam a contagem
+  new.origem := md5(coalesce(cab ->> 'cf-connecting-ip', cab ->> 'x-forwarded-for'));
+  -- shortcut: teto geral de 60; quem tiver muitos IPs ainda trava por 10 min. Captcha se acontecer.
+  if (select count(*) from doacoes where origem = new.origem and criado_em > now() - interval '10 minutes') >= 3
+     or (select count(*) from doacoes where criado_em > now() - interval '10 minutes') >= 60 then
     raise exception 'Muitas doações em pouco tempo. Tente de novo em alguns minutos.';
   end if;
   if not exists (select 1 from storage.objects where bucket_id = 'comprovantes-doacoes' and name = new.comprovante) then

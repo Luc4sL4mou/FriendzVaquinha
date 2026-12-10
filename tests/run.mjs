@@ -35,7 +35,10 @@ assert.equal(tarjados(['Valor R$ 50,00', 'Data 05/12/2026 14:32']), 0);
 assert.equal(tarjados(['Nome: Fulano Teste']), 2);           // nome na mesma linha
 assert.equal(tarjados(['Nome', 'Fulano Teste']), 2);         // nome na linha de baixo
 assert.equal(tarjados(['Pagador Fulano Teste']), 2);
-assert.equal(tarjados(['Para (11) 91234-5678']), 1);       // número fictício; o DDD sozinho não identifica
+assert.equal(tarjados(['Para (11) 91234-5678']), 2);       // número fictício; tudo depois de Para
+assert.equal(tarjados(['Para', 'Fulano Teste']), 2);        // layout "De/Para"
+assert.equal(tarjados(['De Fulano Teste']), 2);
+assert.equal(tarjados(['Comprovante de pagamento', 'Valor R$ 50,00']), 0);
 const d = (exibir, total, ultima) => ({ exibir, total, qtd: 1, ultima });
 assert.deepEqual(unificarRanking([d('Augusto', 30, '2026-12-05T12:00:00Z'), d('Kova', 20, '2026-12-05T12:46:00Z'), d('kova ', 20, '2026-12-05T12:48:00Z'), d('Anônimo', 5, '2026-12-05T10:00:00Z'), d('Anônimo', 4, '2026-12-05T11:00:00Z')])
   .map(x => [x.exibir.trim(), x.total, x.qtd]), [['kova', 40, 2], ['Augusto', 30, 1], ['Anônimo', 5, 1], ['Anônimo', 4, 1]]);
